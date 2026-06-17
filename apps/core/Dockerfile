@@ -21,7 +21,8 @@ RUN pnpm --filter @companyos/core exec \
         --banner:js="import { createRequire as __cjsRequire } from 'module'; const require = __cjsRequire(import.meta.url);" \
  && pnpm --filter @companyos/core exec \
       esbuild src/db/migrate.ts --bundle --platform=node --format=esm \
-        --outfile=server-dist/migrate.mjs --packages=external || true
+        --outfile=server-dist/migrate.mjs \
+        --banner:js="import { createRequire as __cjsRequire } from 'module'; const require = __cjsRequire(import.meta.url);"
 
 # ---------- runtime ----------
 FROM node:22-slim AS runtime
