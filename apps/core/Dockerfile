@@ -32,7 +32,11 @@ WORKDIR /app
 
 # Self-contained bundle — no node_modules needed at runtime.
 COPY --from=builder /repo/apps/core/server-dist ./dist
-COPY --from=builder /repo/apps/core/migrations ./migrations
+# The bundled migrate.mjs/core.mjs live in /app/dist, and migrate.ts resolves
+# MIGRATIONS_DIR as join(__dirname, "..", "..", "migrations") — which from
+# /app/dist normalizes to /migrations. Place them there to match the bundle
+# (the source-tree path math is correct for dev/tests run from src/db/).
+COPY --from=builder /repo/apps/core/migrations /migrations
 
 # Pre-create the SQLite data directory so the `node` user can write to it
 # when the core-data volume is mounted at /data.
