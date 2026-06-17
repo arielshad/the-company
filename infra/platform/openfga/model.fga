@@ -1,0 +1,61 @@
+model
+  schema 1.1
+
+# CompanyOS authorization model (ReBAC). Canonical source of truth — the
+# in-memory engine in packages/auth/src/index.ts (COMPANYOS_MODEL) mirrors this
+# exactly, and packages/auth/src/openfga.integration.test.ts loads this file to
+# verify the OpenFGA backend produces the same decisions.
+
+type user
+
+type agent
+
+type service
+
+type org
+  relations
+    define owner: [user, agent, service]
+    define admin: [user, agent, service] or owner
+    define auditor: [user, agent, service]
+    define member: [user, agent, service, team#member] or admin
+
+type team
+  relations
+    define parent: [team]
+    define lead: [user, agent, service]
+    define member: [user, agent, service, team#member] or lead or member from parent
+
+type brain
+  relations
+    define parent: [org]
+    define writer: [user, agent, service, team#member] or admin from parent
+    define reader: [user, agent, service, team#member] or writer or member from parent
+
+type memory_object
+  relations
+    define parent: [brain]
+    define viewer: reader from parent
+    define editor: writer from parent
+
+type skill
+  relations
+    define parent: [org]
+    define editor: [user, agent, service] or admin from parent
+    define runner: [user, agent, service] or editor
+
+type workflow
+  relations
+    define parent: [org]
+    define editor: [user, agent, service] or admin from parent
+    define trigger: [user, agent, service] or editor
+
+type tool
+  relations
+    define parent: [org]
+    define caller: [user, agent, service] or admin from parent
+
+type connector
+  relations
+    define parent: [org]
+    define admin_rel: [user, agent, service] or admin from parent
+    define user_rel: [user, agent, service] or admin_rel or member from parent
